@@ -24,6 +24,30 @@ final class NotchWindowController {
         reposition()
         installEventMonitors()
 
+        // Development flags: -NotchStartTab media|tools|shelf, -NotchStartExpanded YES
+        if let tab = UserDefaults.standard.string(forKey: "NotchStartTab").flatMap(NotchViewModel.Tab.init) {
+            model.tab = tab
+        }
+        #if DEBUG
+        // -NotchDemoAlert charging|battery|low|music|timer previews a closed-notch alert.
+        if let demo = UserDefaults.standard.string(forKey: "NotchDemoAlert") {
+            let level = model.battery.level
+            let activity: NotchActivity? = switch demo {
+            case "charging": .charging(level: level)
+            case "battery": .onBattery(level: level)
+            case "low": .lowBattery(level: 9)
+            case "music": .nowPlaying(title: "Demo", artist: "Ledge", artwork: nil)
+            case "timer": .timerFinished
+            default: nil
+            }
+            if let activity {
+                Task { @MainActor [model] in
+                    try? await Task.sleep(for: .seconds(1))
+                    model.showActivity(activity, for: 8)
+                }
+            }
+        }
+        #endif
         if UserDefaults.standard.bool(forKey: "NotchStartExpanded") {
             expand(haptic: false)
         }
@@ -113,7 +137,10 @@ final class NotchWindowController {
 
     private func expand(haptic: Bool) {
         panel.ignoresMouseEvents = false
+        model.dismissActivity()
         model.battery.refresh()
+        model.calendar.reload()
+        model.media.refresh()
         withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
             model.isExpanded = true
         }

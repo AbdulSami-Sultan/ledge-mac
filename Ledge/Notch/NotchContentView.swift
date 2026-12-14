@@ -8,9 +8,12 @@ struct NotchContentView: View {
     private var bottomRadius: CGFloat { model.isExpanded ? 32 : 10 }
 
     private var size: CGSize {
-        model.isExpanded
-            ? model.expandedSize
-            : CGSize(width: model.notchSize.width + topRadius * 2, height: model.notchSize.height)
+        if model.isExpanded { return model.expandedSize }
+        let alertWidth = model.activity == nil ? 0 : model.activitySideWidth * 2
+        return CGSize(
+            width: model.notchSize.width + alertWidth + topRadius * 2,
+            height: model.notchSize.height
+        )
     }
 
     var body: some View {
@@ -28,6 +31,17 @@ struct NotchContentView: View {
                             insertion: .opacity.animation(.easeOut(duration: 0.22).delay(0.08)),
                             removal: .opacity.animation(.easeIn(duration: 0.08))
                         ))
+                } else if let activity = model.activity {
+                    HStack(spacing: 0) {
+                        ActivityLeadingView(activity: activity)
+                            .frame(width: model.activitySideWidth)
+                        Spacer(minLength: model.notchSize.width)
+                        ActivityTrailingView(activity: activity)
+                            .frame(width: model.activitySideWidth)
+                    }
+                    .frame(height: model.notchSize.height)
+                    .padding(.horizontal, topRadius)
+                    .transition(.opacity.animation(.easeOut(duration: 0.2)))
                 }
             }
             .clipShape(shape)
@@ -60,7 +74,11 @@ struct ExpandedNotchView: View {
             Group {
                 switch model.tab {
                 case .home:
-                    HomeView(battery: model.battery)
+                    HomeView(calendar: model.calendar)
+                case .media:
+                    MediaView(media: model.media)
+                case .tools:
+                    ToolsView(timer: model.timer, clipboard: model.clipboard)
                 case .shelf:
                     ShelfView(store: model.shelf)
                 }
