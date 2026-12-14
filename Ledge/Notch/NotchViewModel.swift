@@ -48,10 +48,26 @@ final class NotchViewModel: ObservableObject {
     /// The pointer is near (but not on) the closed notch.
     @Published private(set) var isPeeking = false
     @Published var showsChargingGlow = false
+    /// Set when the battery drops to 20% / 10% / 5% on battery power; drives the red screen bezel.
+    @Published private(set) var lowBatteryWarning: LowBatteryWarning?
+
+    struct LowBatteryWarning: Equatable {
+        let level: Int
+        /// 10% or lower: faster, stronger pulse.
+        var isCritical: Bool { level <= 10 }
+        /// Makes repeated warnings at the same level distinct so they fire again.
+        let id = UUID()
+    }
     /// Images are being dragged onto the notch: offer Shelf or Convert as drop targets.
     @Published private(set) var isChoosingDrop = false
 
     /// Width of the closed notch's content, including any alert or live activity beside it.
+    /// Extra height below the camera housing for alerts that carry a message line.
+    var activityMessageHeight: CGFloat {
+        if case .lowBattery = activity { return 22 }
+        return 0
+    }
+
     var closedWidth: CGFloat {
         let hasSideContent = activity != nil || liveActivity != nil
         return notchSize.width + (hasSideContent ? activitySideWidth * 2 : 0)
@@ -80,6 +96,12 @@ final class NotchViewModel: ObservableObject {
         observeLiveActivities()
         timer.onFinish = { [weak self] in
             self?.showActivity(.timerFinished, for: 6, evenWhenExpanded: true)
+        }
+        // Already low when Ledge starts: warn once.
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1.5))
+            guard let self, self.battery.hasBattery, !self.battery.isPluggedIn, self.battery.level <= 20 else { return }
+            self.warnLowBattery(level: self.battery.level)
         }
     }
 
@@ -120,6 +142,17 @@ final class NotchViewModel: ObservableObject {
 
     func cancelDropChoice() {
         isChoosingDrop = false
+    }
+
+    /// "Connect to charger" in the notch plus the red screen bezel.
+    func warnLowBattery(level: Int) {
+        lowBatteryWarning = LowBatteryWarning(level: level)
+        showActivity(.lowBattery(level: level), for: 6)
+    }
+
+    func clearLowBatteryWarning() {
+        lowBatteryWarning = nil
+        if case .lowBattery = activity { dismissActivity() }
     }
 
     func setPeeking(_ peeking: Bool) {
@@ -168,6 +201,7 @@ final class NotchViewModel: ObservableObject {
             .sink { [weak self] pluggedIn in
                 guard let self, self.battery.hasBattery else { return }
                 let level = self.battery.level
+                if pluggedIn { self.clearLowBatteryWarning() }
                 self.showActivity(pluggedIn ? .charging(level: level) : .onBattery(level: level))
             }
             .store(in: &cancellables)
@@ -183,7 +217,7 @@ final class NotchViewModel: ObservableObject {
                       !self.battery.isPluggedIn,
                       [20, 10, 5].contains(where: { previous > $0 && level <= $0 })
                 else { return }
-                self.showActivity(.lowBattery(level: level), for: 5)
+                self.warnLowBattery(level: level)
             }
             .store(in: &cancellables)
     }

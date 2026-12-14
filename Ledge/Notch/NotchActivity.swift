@@ -9,6 +9,12 @@ enum NotchActivity: Equatable {
     case lowBattery(level: Int)
     case nowPlaying(title: String, artist: String, artwork: NSImage?)
     case timerFinished
+
+    /// A line shown under the camera housing, for alerts that need words.
+    var message: String? {
+        if case .lowBattery = self { return "Connect to charger" }
+        return nil
+    }
 }
 
 struct ActivityLeadingView: View {
@@ -20,8 +26,10 @@ struct ActivityLeadingView: View {
             Image(systemName: "bolt.fill").foregroundStyle(.green)
         case .onBattery:
             Image(systemName: "battery.75percent").foregroundStyle(.white)
-        case .lowBattery:
-            Image(systemName: "battery.25percent").foregroundStyle(.red)
+        case .lowBattery(let level):
+            Image(systemName: level <= 10 ? "battery.0percent" : "battery.25percent")
+                .foregroundStyle(.red)
+                .symbolEffect(.pulse)
         case .nowPlaying(_, _, let artwork):
             Group {
                 if let artwork {

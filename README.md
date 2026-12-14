@@ -11,7 +11,8 @@ A small macOS utility that lives in your MacBook's notch. Hover over the notch a
 - **Shelf**: drag files from Finder onto the notch to park them, then drag them back out wherever you need them. Double-click to open; right-click for Show in Finder or Remove. The shelf keeps references to the original files (nothing is copied) and remembers them between launches.
 - **Closed-notch animations**: while music plays, a spinning album-art disc sits left of the notch with equalizer bars on the right; while a timer runs, a progress ring and countdown take their place. A green glow breathes under the notch while charging, and the notch swells slightly as your pointer approaches.
 - **Drag to the notch**: drag files onto the closed notch and it opens. Images offer two drop targets, **Shelf** and **Convert**; other files go straight to the Shelf.
-- **Live alerts**: while the notch is closed it briefly widens to show charger plugged in/unplugged, low battery (20%, 10%, 5%), a new song starting, or a finished timer.
+- **Live alerts**: while the notch is closed it briefly widens to show charger plugged in/unplugged, a new song starting, or a finished timer.
+- **Low battery warning**: on battery power at 20%, 10% and 5% (and at launch if already at 20% or below), the notch shows **Connect to charger** and a red glow pulses around the edge of the screen. At 10% and below the pulse is faster and stronger. Plugging in clears it.
 - **Menu bar item**: Launch at Login and Quit. Ledge has no Dock icon.
 
 On displays without a notch, Ledge shows a small pill in the center of the menu bar instead.
@@ -52,7 +53,7 @@ The app is signed to run locally. To share builds, set your Team under **Signing
 | `-NotchStartExpanded YES` | Opens the panel at startup |
 | `-NotchStartTab home\|media\|tools\|convert\|shelf` | Selects a tab at startup |
 | `-NotchDemoLive timer\|glow\|peek\|drop` | Previews an animation: starts a 5-minute timer, shows the charging glow, peeks once, or shows the Shelf/Convert drop chooser (use `drop` with `-NotchStartExpanded YES`; Debug builds only) |
-| `-NotchDemoAlert charging\|battery\|low\|music\|timer` | Shows a closed-notch alert one second after launch (Debug builds only) |
+| `-NotchDemoAlert charging\|battery\|low\|low20\|music\|timer` | Shows a closed-notch alert one second after launch; `low` (9%) and `low20` (18%) also show the red screen glow (Debug builds only) |
 
 Set them in Xcode under **Product › Scheme › Edit Scheme › Run › Arguments**, or pass them after `--args` with `open`.
 

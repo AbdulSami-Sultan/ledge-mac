@@ -13,7 +13,7 @@ struct NotchContentView: View {
         let peek: CGFloat = model.isPeeking ? 1 : 0
         return CGSize(
             width: model.closedWidth + topRadius * 2 + 16 * peek,
-            height: model.notchSize.height + 5 * peek
+            height: model.notchSize.height + model.activityMessageHeight + 5 * peek
         )
     }
 
@@ -33,10 +33,19 @@ struct NotchContentView: View {
                             removal: .opacity.animation(.easeIn(duration: 0.08))
                         ))
                 } else if let activity = model.activity {
-                    sideContent {
-                        ActivityLeadingView(activity: activity)
-                    } trailing: {
-                        ActivityTrailingView(activity: activity)
+                    VStack(spacing: 0) {
+                        sideContent {
+                            ActivityLeadingView(activity: activity)
+                        } trailing: {
+                            ActivityTrailingView(activity: activity)
+                        }
+                        if let message = activity.message {
+                            Text(message)
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(.red)
+                                .frame(height: model.activityMessageHeight, alignment: .top)
+                                .transition(.opacity)
+                        }
                     }
                     .id("alert")
                 } else if let live = model.liveActivity {

@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -8,6 +9,8 @@ final class NotchWindowController {
     let model = NotchViewModel()
 
     private let panel = NotchPanel()
+    private let bezel = BezelGlowController()
+    private var cancellables = Set<AnyCancellable>()
     private var screen: NSScreen?
     private var eventMonitors: [Any] = []
     private var collapseTask: Task<Void, Never>?
@@ -25,6 +28,16 @@ final class NotchWindowController {
         reposition()
         installEventMonitors()
 
+        model.$lowBatteryWarning
+            .sink { [weak self] warning in
+                if let warning {
+                    self?.bezel.flash(critical: warning.isCritical)
+                } else {
+                    self?.bezel.hide()
+                }
+            }
+            .store(in: &cancellables)
+
         // Development flags: -NotchStartTab media|tools|shelf, -NotchStartExpanded YES
         if let tab = UserDefaults.standard.string(forKey: "NotchStartTab").flatMap(NotchViewModel.Tab.init) {
             model.tab = tab
@@ -38,13 +51,14 @@ final class NotchWindowController {
         case "drop": model.beginDropChoice() // use with -NotchStartExpanded YES
         default: break
         }
-        // -NotchDemoAlert charging|battery|low|music|timer previews a closed-notch alert.
+        // -NotchDemoAlert charging|battery|low|low20|music|timer previews a closed-notch alert
+        // (low / low20 also show the red screen bezel).
         if let demo = UserDefaults.standard.string(forKey: "NotchDemoAlert") {
             let level = model.battery.level
             let activity: NotchActivity? = switch demo {
             case "charging": .charging(level: level)
             case "battery": .onBattery(level: level)
-            case "low": .lowBattery(level: 9)
+            case "low", "low20": nil // handled below with the bezel
             case "music": .nowPlaying(title: "Demo", artist: "Ledge", artwork: nil)
             case "timer": .timerFinished
             default: nil
@@ -53,6 +67,11 @@ final class NotchWindowController {
                 Task { @MainActor [model] in
                     try? await Task.sleep(for: .seconds(1))
                     model.showActivity(activity, for: 8)
+                }
+            } else if demo == "low" || demo == "low20" {
+                Task { @MainActor [model] in
+                    try? await Task.sleep(for: .seconds(2))
+                    model.warnLowBattery(level: demo == "low" ? 9 : 18)
                 }
             }
         }
