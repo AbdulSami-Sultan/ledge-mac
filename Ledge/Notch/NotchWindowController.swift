@@ -43,15 +43,16 @@ final class NotchWindowController {
             model.tab = tab
         }
         #if DEBUG
-        // -NotchDemoLive timer|glow|peek|drop previews an animation (drop: the Shelf/Convert chooser).
+        // -NotchDemoLive timer|glow|peek|drop|speed previews an animation (drop: the Shelf/Convert chooser).
         switch UserDefaults.standard.string(forKey: "NotchDemoLive") {
         case "timer": model.timer.start(minutes: 5)
         case "glow": model.showsChargingGlow = true
         case "peek": model.setPeeking(true) // lasts until the pointer next moves
         case "drop": model.beginDropChoice() // use with -NotchStartExpanded YES
+        case "speed": model.speed.start() // runs a real speed test
         default: break
         }
-        // -NotchDemoAlert charging|battery|low|low20|music|timer previews a closed-notch alert
+        // -NotchDemoAlert charging|battery|low|low20|music|timer|speed previews a closed-notch alert
         // (low / low20 also show the red screen bezel).
         if let demo = UserDefaults.standard.string(forKey: "NotchDemoAlert") {
             let level = model.battery.level
@@ -61,6 +62,7 @@ final class NotchWindowController {
             case "low", "low20": nil // handled below with the bezel
             case "music": .nowPlaying(title: "Demo", artist: "Ledge", artwork: nil)
             case "timer": .timerFinished
+            case "speed": .speedTestDone(downloadMbps: 245)
             default: nil
             }
             if let activity {

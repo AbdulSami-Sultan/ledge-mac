@@ -5,6 +5,7 @@ struct LiveLeadingView: View {
     let live: NotchViewModel.LiveActivity
     @ObservedObject var media: MediaController
     @ObservedObject var timer: TimerStore
+    @ObservedObject var speed: SpeedTestStore
 
     var body: some View {
         switch live {
@@ -12,6 +13,8 @@ struct LiveLeadingView: View {
             SpinningArtwork(image: media.artwork, isPlaying: media.nowPlaying?.isPlaying == true)
         case .timer:
             MiniTimerRing(timer: timer)
+        case .speedTest:
+            MiniSpeedGauge(speed: speed)
         }
     }
 }
@@ -20,9 +23,12 @@ struct LiveLeadingView: View {
 struct LiveTrailingView: View {
     let live: NotchViewModel.LiveActivity
     @ObservedObject var timer: TimerStore
+    @ObservedObject var speed: SpeedTestStore
 
     var body: some View {
         switch live {
+        case .speedTest:
+            LiveSpeedValue(speed: speed)
         case .music:
             EqualizerBars()
         case .timer:
@@ -115,5 +121,62 @@ struct ChargingGlow: View {
                 .opacity(0.45 + 0.55 * pulse)
         }
         .allowsHitTesting(false)
+    }
+}
+
+/// Tiny gauge for the closed notch: phase-coloured arc filling with the phase's progress,
+/// with a spinning tip so it always looks alive.
+private struct MiniSpeedGauge: View {
+    @ObservedObject var speed: SpeedTestStore
+
+    var body: some View {
+        TimelineView(.animation) { context in
+            let spin = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1) * 360
+            ZStack {
+                Circle()
+                    .stroke(.white.opacity(0.15), lineWidth: 2.5)
+                Circle()
+                    .trim(from: 0, to: max(0.04, speed.phaseProgress))
+                    .stroke(speed.phase.tint, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(.linear(duration: 0.2), value: speed.phaseProgress)
+                Circle()
+                    .fill(speed.phase.tint)
+                    .frame(width: 3, height: 3)
+                    .offset(y: -6)
+                    .rotationEffect(.degrees(spin))
+                Image(systemName: "speedometer")
+                    .font(.system(size: 7, weight: .bold))
+                    .foregroundStyle(.white.opacity(0.8))
+            }
+            .frame(width: 20, height: 20)
+        }
+    }
+}
+
+/// Current speed (or ping) right of the camera housing while a test runs.
+private struct LiveSpeedValue: View {
+    @ObservedObject var speed: SpeedTestStore
+
+    var body: some View {
+        HStack(spacing: 2) {
+            switch speed.phase {
+            case .download, .upload:
+                Image(systemName: speed.phase == .download ? "arrow.down" : "arrow.up")
+                    .font(.system(size: 9, weight: .bold))
+                Text(formatSpeed(speed.liveValue))
+                    .contentTransition(.numericText(value: speed.liveValue))
+            case .ping:
+                Text(speed.liveValue > 0 ? String(format: "%.0fms", speed.liveValue) : "ping")
+            default:
+                Text("…")
+            }
+        }
+        .font(.system(size: 12, weight: .semibold, design: .rounded))
+        .monospacedDigit()
+        .foregroundStyle(speed.phase.tint)
+        .animation(.snappy(duration: 0.2), value: speed.liveValue)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
     }
 }
