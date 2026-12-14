@@ -7,6 +7,7 @@ final class NotchViewModel: ObservableObject {
         case home
         case media
         case tools
+        case convert
         case shelf
 
         var id: String { rawValue }
@@ -16,6 +17,7 @@ final class NotchViewModel: ObservableObject {
             case .home: "house.fill"
             case .media: "play.circle.fill"
             case .tools: "timer"
+            case .convert: "photo.badge.arrow.down"
             case .shelf: "tray.full.fill"
             }
         }
@@ -25,6 +27,7 @@ final class NotchViewModel: ObservableObject {
             case .home: "Home"
             case .media: "Now Playing"
             case .tools: "Timer & Clipboard"
+            case .convert: "Convert Images"
             case .shelf: "Shelf"
             }
         }
@@ -45,6 +48,8 @@ final class NotchViewModel: ObservableObject {
     /// The pointer is near (but not on) the closed notch.
     @Published private(set) var isPeeking = false
     @Published var showsChargingGlow = false
+    /// Images are being dragged onto the notch: offer Shelf or Convert as drop targets.
+    @Published private(set) var isChoosingDrop = false
 
     /// Width of the closed notch's content, including any alert or live activity beside it.
     var closedWidth: CGFloat {
@@ -63,6 +68,7 @@ final class NotchViewModel: ObservableObject {
     let calendar = CalendarStore()
     let timer = TimerStore()
     let clipboard = ClipboardStore()
+    let converter = ConverterStore()
 
     private var activityTask: Task<Void, Never>?
     private var cancellables = Set<AnyCancellable>()
@@ -99,6 +105,21 @@ final class NotchViewModel: ObservableObject {
         withAnimation(.spring(response: 0.35, dampingFraction: 0.9)) {
             activity = nil
         }
+    }
+
+    func beginDropChoice() {
+        isChoosingDrop = true
+    }
+
+    func finishDropChoice(showing tab: Tab) {
+        withAnimation(.snappy(duration: 0.25)) {
+            self.tab = tab
+            isChoosingDrop = false
+        }
+    }
+
+    func cancelDropChoice() {
+        isChoosingDrop = false
     }
 
     func setPeeking(_ peeking: Bool) {

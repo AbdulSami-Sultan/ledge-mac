@@ -103,15 +103,21 @@ struct ExpandedNotchView: View {
             .frame(height: model.notchSize.height)
 
             Group {
-                switch model.tab {
-                case .home:
-                    HomeView(calendar: model.calendar)
-                case .media:
-                    MediaView(media: model.media)
-                case .tools:
-                    ToolsView(timer: model.timer, clipboard: model.clipboard)
-                case .shelf:
-                    ShelfView(store: model.shelf)
+                if model.isChoosingDrop {
+                    DropChooserView(model: model)
+                } else {
+                    switch model.tab {
+                    case .home:
+                        HomeView(calendar: model.calendar)
+                    case .media:
+                        MediaView(media: model.media)
+                    case .tools:
+                        ToolsView(timer: model.timer, clipboard: model.clipboard)
+                    case .convert:
+                        ConvertView(converter: model.converter)
+                    case .shelf:
+                        ShelfView(store: model.shelf)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

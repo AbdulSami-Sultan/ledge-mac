@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Owns the notch panel and decides when it opens and closes, based on where the pointer is.
 @MainActor
@@ -29,11 +30,12 @@ final class NotchWindowController {
             model.tab = tab
         }
         #if DEBUG
-        // -NotchDemoLive timer|glow|peek previews a closed-notch animation.
+        // -NotchDemoLive timer|glow|peek|drop previews an animation (drop: the Shelf/Convert chooser).
         switch UserDefaults.standard.string(forKey: "NotchDemoLive") {
         case "timer": model.timer.start(minutes: 5)
         case "glow": model.showsChargingGlow = true
         case "peek": model.setPeeking(true) // lasts until the pointer next moves
+        case "drop": model.beginDropChoice() // use with -NotchStartExpanded YES
         default: break
         }
         // -NotchDemoAlert charging|battery|low|music|timer previews a closed-notch alert.
@@ -120,7 +122,11 @@ final class NotchWindowController {
                 // Ignore window drags / text selections; only open for real drag-and-drop.
                 let isDropSession = NSPasteboard(name: .drag).changeCount != dragChangeCountAtMouseDown
                 guard isDropSession else { return }
-                model.tab = .shelf
+                if dragContainsImages() {
+                    model.beginDropChoice()
+                } else {
+                    model.tab = .shelf
+                }
             }
             expand(haptic: true)
         } else if model.isExpanded, collapseTask == nil {
@@ -130,6 +136,13 @@ final class NotchWindowController {
                 self?.collapse()
             }
         }
+    }
+
+    private func dragContainsImages() -> Bool {
+        NSPasteboard(name: .drag).canReadObject(forClasses: [NSURL.self], options: [
+            .urlReadingFileURLsOnly: true,
+            .urlReadingContentsConformToTypes: [UTType.image.identifier],
+        ])
     }
 
     /// The area that opens / keeps open the notch: the closed notch (plus anything shown beside it)
@@ -178,5 +191,6 @@ final class NotchWindowController {
         withAnimation(.spring(response: 0.34, dampingFraction: 0.9)) {
             model.isExpanded = false
         }
+        model.cancelDropChoice()
     }
 }
