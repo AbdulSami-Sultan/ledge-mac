@@ -162,6 +162,15 @@ final class SpeedTestStore: ObservableObject {
         }
     }
 
+    func clearLastResult() {
+        guard !isRunning else { return }
+        lastResult = nil
+        UserDefaults.standard.removeObject(forKey: resultKey)
+        pingMs = nil; jitterMs = nil; downloadMbps = nil; uploadMbps = nil
+        liveValue = 0
+        phase = .idle
+    }
+
     func cancel() {
         testTask?.cancel()
         testTask = nil

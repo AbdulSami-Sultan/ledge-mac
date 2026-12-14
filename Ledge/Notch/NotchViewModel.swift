@@ -37,6 +37,31 @@ final class NotchViewModel: ObservableObject {
             case .shelf: "Shelf"
             }
         }
+
+        /// One line for the Settings window's Features page.
+        var summary: String {
+            switch self {
+            case .home: "Clock, your next events and this week"
+            case .media: "What's playing in Music or Spotify, with controls"
+            case .tools: "A quick timer and your recent clipboard"
+            case .convert: "Compress, resize or change the format of images"
+            case .storage: "Disk usage, free-space trend and cleanup suggestions"
+            case .speed: "Internet speed test, IP and Wi-Fi details"
+            case .shelf: "Park files here and drag them out later"
+            }
+        }
+
+        var tint: Color {
+            switch self {
+            case .home: .blue
+            case .media: .pink
+            case .tools: .orange
+            case .convert: .purple
+            case .storage: .gray
+            case .speed: .cyan
+            case .shelf: .indigo
+            }
+        }
     }
 
     /// Ongoing state shown beside the closed notch for as long as it lasts

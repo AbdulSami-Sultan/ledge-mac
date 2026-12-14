@@ -145,6 +145,11 @@ final class StorageStore: ObservableObject {
 
     // MARK: - Overview and history
 
+    func clearHistory() {
+        history = []
+        UserDefaults.standard.removeObject(forKey: historyKey)
+    }
+
     func refreshOverview() {
         guard !DemoMode.isOn, let overview = StorageScanner.overview() else { return }
         self.overview = overview

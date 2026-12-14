@@ -74,11 +74,7 @@ struct EventsList: View {
             }
         case .denied:
             prompt(symbol: "calendar.badge.exclamationmark", text: "Calendar access is off") {
-                Button("Open Settings") {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }
+                Button("Fix…") { SettingsWindowController.shared?.show(.permissions) }
             }
         case .granted:
             if calendar.events.isEmpty {

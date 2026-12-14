@@ -108,6 +108,18 @@ struct ExpandedNotchView: View {
                 // Keep header content clear of the physical camera housing.
                 Spacer(minLength: model.notchSize.width + 24)
                 BatteryBadge(battery: model.battery)
+                Button {
+                    SettingsWindowController.shared?.show()
+                } label: {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.55))
+                        .frame(width: 26, height: 22)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("Ledge Settings")
+                .padding(.leading, 4)
             }
             .frame(height: model.notchSize.height)
 

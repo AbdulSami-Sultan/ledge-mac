@@ -8,6 +8,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let controller = NotchWindowController()
         controller.show()
         notchController = controller
+        SettingsWindowController.configure(model: controller.model)
+        // Development flag: -LedgeOpenSettings permissions|features|data|about
+        if let page = UserDefaults.standard.string(forKey: "LedgeOpenSettings") {
+            SettingsWindowController.shared?.show(SettingsSection(rawValue: page) ?? .permissions)
+        }
 
         // Re-anchor the panel when displays are plugged in/out or resolution changes.
         NotificationCenter.default.addObserver(
