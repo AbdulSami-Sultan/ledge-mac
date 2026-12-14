@@ -50,9 +50,9 @@ struct NotchContentView: View {
                     .id("alert")
                 } else if let live = model.liveActivity {
                     sideContent {
-                        LiveLeadingView(live: live, media: model.media, timer: model.timer)
+                        LiveLeadingView(live: live, media: model.media, timer: model.timer, speed: model.speed)
                     } trailing: {
-                        LiveTrailingView(live: live, timer: model.timer)
+                        LiveTrailingView(live: live, timer: model.timer, speed: model.speed)
                     }
                     .id(live)
                 }
@@ -126,6 +126,8 @@ struct ExpandedNotchView: View {
                         ConvertView(converter: model.converter)
                     case .storage:
                         StorageView(storage: model.storage)
+                    case .speed:
+                        SpeedTestView(speed: model.speed)
                     case .shelf:
                         ShelfView(store: model.shelf)
                     }

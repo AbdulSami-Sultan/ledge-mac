@@ -9,6 +9,7 @@ enum NotchActivity: Equatable {
     case lowBattery(level: Int)
     case nowPlaying(title: String, artist: String, artwork: NSImage?)
     case timerFinished
+    case speedTestDone(downloadMbps: Double)
 
     /// A line shown under the camera housing, for alerts that need words.
     var message: String? {
@@ -44,6 +45,8 @@ struct ActivityLeadingView: View {
             .clipShape(RoundedRectangle(cornerRadius: 5))
         case .timerFinished:
             Image(systemName: "timer").foregroundStyle(.orange)
+        case .speedTestDone:
+            Image(systemName: "speedometer").foregroundStyle(.cyan)
         }
     }
 }
@@ -64,6 +67,8 @@ struct ActivityTrailingView: View {
                 EqualizerBars()
             case .timerFinished:
                 Text("Done").foregroundStyle(.orange)
+            case .speedTestDone(let mbps):
+                Text("↓\(formatSpeed(mbps))").foregroundStyle(.cyan)
             }
         }
         .font(.system(size: 12, weight: .semibold, design: .rounded))

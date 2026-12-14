@@ -9,6 +9,7 @@ final class NotchViewModel: ObservableObject {
         case tools
         case convert
         case storage
+        case speed
         case shelf
 
         var id: String { rawValue }
@@ -20,6 +21,7 @@ final class NotchViewModel: ObservableObject {
             case .tools: "timer"
             case .convert: "photo.badge.arrow.down"
             case .storage: "internaldrive.fill"
+            case .speed: "speedometer"
             case .shelf: "tray.full.fill"
             }
         }
@@ -31,6 +33,7 @@ final class NotchViewModel: ObservableObject {
             case .tools: "Timer & Clipboard"
             case .convert: "Convert Images"
             case .storage: "Storage"
+            case .speed: "Internet Speed"
             case .shelf: "Shelf"
             }
         }
@@ -41,6 +44,7 @@ final class NotchViewModel: ObservableObject {
     enum LiveActivity: Equatable {
         case music
         case timer
+        case speedTest
     }
 
     @Published var isExpanded = false
@@ -89,6 +93,7 @@ final class NotchViewModel: ObservableObject {
     let clipboard = ClipboardStore()
     let converter = ConverterStore()
     let storage = StorageStore()
+    let speed = SpeedTestStore()
 
     private var activityTask: Task<Void, Never>?
     private var cancellables = Set<AnyCancellable>()
@@ -100,6 +105,9 @@ final class NotchViewModel: ObservableObject {
         observeLiveActivities()
         timer.onFinish = { [weak self] in
             self?.showActivity(.timerFinished, for: 6, evenWhenExpanded: true)
+        }
+        speed.onFinish = { [weak self] result in
+            self?.showActivity(.speedTestDone(downloadMbps: result.downloadMbps), for: 5)
         }
         // Already low when Ledge starts: warn once.
         Task { [weak self] in
@@ -170,12 +178,16 @@ final class NotchViewModel: ObservableObject {
     }
 
     private func observeLiveActivities() {
-        // A running timer wins over music; both disappear when they stop.
+        // A running speed test wins over a timer, which wins over music; each disappears when it stops.
         timer.$state
             .map { $0 != .idle }
             .removeDuplicates()
-            .combineLatest(media.$nowPlaying.map { $0?.isPlaying == true }.removeDuplicates())
-            .map { timerActive, musicPlaying -> LiveActivity? in
+            .combineLatest(
+                media.$nowPlaying.map { $0?.isPlaying == true }.removeDuplicates(),
+                speed.$phase.map(\.isRunning).removeDuplicates()
+            )
+            .map { timerActive, musicPlaying, speedTesting -> LiveActivity? in
+                if speedTesting { return .speedTest }
                 if timerActive { return .timer }
                 return musicPlaying ? .music : nil
             }
