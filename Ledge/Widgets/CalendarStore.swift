@@ -40,6 +40,11 @@ final class CalendarStore: ObservableObject {
     }
 
     func reload() {
+        if DemoMode.isOn {
+            access = .granted
+            events = DemoData.events(in: store)
+            return
+        }
         access = Self.currentAccess()
         guard access == .granted else {
             events = []

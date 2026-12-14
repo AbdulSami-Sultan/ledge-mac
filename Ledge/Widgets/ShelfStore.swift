@@ -11,6 +11,7 @@ final class ShelfStore: ObservableObject {
     private let defaultsKey = "ShelfItemPaths"
 
     init() {
+        guard !DemoMode.isOn else { return }
         let paths = UserDefaults.standard.stringArray(forKey: defaultsKey) ?? []
         items = paths
             .map { URL(fileURLWithPath: $0) }
@@ -32,6 +33,7 @@ final class ShelfStore: ObservableObject {
     }
 
     private func save() {
+        guard !DemoMode.isOn else { return }
         UserDefaults.standard.set(items.map(\.path), forKey: defaultsKey)
     }
 }

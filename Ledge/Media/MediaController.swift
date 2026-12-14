@@ -56,6 +56,13 @@ final class MediaController: ObservableObject {
     }
 
     func refresh() {
+        if DemoMode.isOn {
+            if nowPlaying == nil {
+                nowPlaying = DemoData.nowPlaying()
+                artwork = DemoData.artwork()
+            }
+            return
+        }
         // Only talk to players that are already open; scripting a closed app would launch it.
         let running = NowPlaying.Source.allCases.filter {
             !NSRunningApplication.runningApplications(withBundleIdentifier: $0.bundleID).isEmpty
@@ -102,6 +109,7 @@ final class MediaController: ObservableObject {
         if command == "playpause" {
             nowPlaying?.isPlaying.toggle() // feels instant; the next poll corrects it if needed
         }
+        guard !DemoMode.isOn else { return }
         queue.async { [weak self] in
             _ = MediaScripts.run("tell application \"\(source.rawValue)\" to \(command)")
             Task { @MainActor in

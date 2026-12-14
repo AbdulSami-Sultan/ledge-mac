@@ -2,13 +2,25 @@
 
 A small macOS utility that lives in your MacBook's notch. Hover over the notch and it opens into a panel; move away and it tucks back in.
 
+![Ledge in action: music in the closed notch, then the Home, Now Playing, Timer, Convert, Storage and Speed tabs, a live speed test and the live timer](docs/images/demo.gif)
+
 ![Ledge Home tab: clock, calendar and this week](docs/images/home.png)
 
-| Convert images | Timer & Clipboard |
+| Internet speed | Storage |
 |---|---|
-| ![Convert tab with format, quality, size and metadata options](docs/images/convert.png) | ![Timer and clipboard history](docs/images/timer-clipboard.png) |
-| **Drag images onto the notch** | **Closed notch: live timer and low-battery warning** |
-| ![Shelf or Convert drop targets](docs/images/drop-chooser.png) | ![Live timer beside the notch](docs/images/live-timer.png)<br>![Connect to charger alert](docs/images/low-battery.png) |
+| ![Speed tab: gauge, results and connection details](docs/images/speed.png) | ![Storage tab: disk overview, free-space trend and cleanup suggestions](docs/images/storage.png) |
+| **Now Playing** | **Timer & Clipboard** |
+| ![Now Playing with artwork, progress and controls](docs/images/media.png) | ![Timer and clipboard history](docs/images/timer-clipboard.png) |
+| **Convert images** | **Drag images onto the notch** |
+| ![Convert tab with format, quality, size and metadata options](docs/images/convert.png) | ![Shelf or Convert drop targets](docs/images/drop-chooser.png) |
+
+**Closed notch:** a live timer, the low-battery warning, and a finished speed test.
+
+![Live timer beside the notch](docs/images/live-timer.png)
+![Connect to charger alert](docs/images/low-battery.png)
+![Speed test result beside the notch](docs/images/speed-done.png)
+
+<sub>Screenshots and the demo use built-in sample data (made-up events, music, files and network details).</sub>
 
 ## Features
 
@@ -69,6 +81,8 @@ The app is signed to run locally. To share builds, set your Team under **Signing
 | `-NotchStartTab home\|media\|tools\|convert\|storage\|speed\|shelf` | Selects a tab at startup |
 | `-NotchDemoLive timer\|glow\|peek\|drop\|speed` | Previews an animation: starts a 5-minute timer, shows the charging glow, peeks once, shows the Shelf/Convert drop chooser (use `drop` with `-NotchStartExpanded YES`), or runs a real speed test (Debug builds only) |
 | `-NotchDemoAlert charging\|battery\|low\|low20\|music\|timer\|speed` | Shows a closed-notch alert one second after launch; `low` (9%) and `low20` (18%) also show the red screen glow (Debug builds only) |
+| `-NotchDemoData YES` | Fills every tab with sample data instead of your calendar, clipboard, music, disk, network and battery, and saves nothing; with `-NotchStartExpanded YES` the panel stays open. The speed test is simulated and uses no data (Debug builds only) |
+| `-NotchDemoTour YES` | Sample data plus a scripted 27-second tour of the app, used to record `docs/images/demo.gif`; the pointer is ignored while it plays (Debug builds only) |
 
 Set them in Xcode under **Product › Scheme › Edit Scheme › Run › Arguments**, or pass them after `--args` with `open`.
 
@@ -83,6 +97,7 @@ Ledge/
 ├── Media/                  Now Playing tab (Music / Spotify via AppleScript)
 ├── Tools/                  Timer and clipboard history
 ├── Convert/                Image conversion (ImageIO), Convert tab, drop chooser
+├── Demo/                   Sample data for screenshots and the demo tour
 ├── Network/                Speed test engine, connection details, Speed tab
 ├── Storage/                Disk overview, free-space history, cleanup suggestions
 └── Widgets/                Home and Shelf tabs, calendar, battery monitor

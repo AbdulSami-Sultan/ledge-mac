@@ -83,6 +83,14 @@ final class SpeedTestStore: ObservableObject {
     private let resultKey = "SpeedTestLastResult"
 
     init() {
+        if DemoMode.isOn {
+            hidesIP = false
+            local = DemoData.localConnection
+            publicInfo = DemoData.publicConnection
+            lastResult = DemoData.speedResult
+            show(DemoData.speedResult)
+            return
+        }
         hidesIP = UserDefaults.standard.bool(forKey: "SpeedHidesIP")
         if let data = UserDefaults.standard.data(forKey: resultKey) {
             lastResult = try? JSONDecoder().decode(Result.self, from: data)
@@ -108,6 +116,7 @@ final class SpeedTestStore: ObservableObject {
 
     /// Refreshes Wi-Fi details and, at most every five minutes, the public IP lookup.
     func refreshInfo() {
+        guard !DemoMode.isOn else { return }
         wantsPublicInfo = true
         refreshLocal()
         if let publicInfoFetched, Date().timeIntervalSince(publicInfoFetched) < 300, publicInfo != nil { return }
@@ -145,7 +154,11 @@ final class SpeedTestStore: ObservableObject {
         refreshInfo()
 
         testTask = Task { [weak self] in
-            await self?.run()
+            if DemoMode.isOn {
+                await self?.simulate()
+            } else {
+                await self?.run()
+            }
         }
     }
 
@@ -216,6 +229,50 @@ final class SpeedTestStore: ObservableObject {
                 liveValue = 0
                 phase = .failed(Self.describe(error))
             }
+        }
+    }
+
+    /// Plays a believable test with sample numbers and no network traffic (demo mode).
+    private func simulate() async {
+        do {
+            try await Task.sleep(for: .milliseconds(700)) // show the connecting sweep
+            withAnimation(.snappy) { phase = .ping }
+            pingCount = 0
+            for _ in 0..<12 {
+                try await Task.sleep(for: .milliseconds(130))
+                pingCount += 1
+                liveValue = Double.random(in: 8...12)
+                phaseProgress = Double(pingCount) / 12
+            }
+            pingMs = 9
+            jitterMs = 1.8
+
+            beginTransfer(.download)
+            try await simulateTransfer(seconds: 4, target: 486)
+            downloadMbps = 486
+            beginTransfer(.upload)
+            try await simulateTransfer(seconds: 3.2, target: 94)
+            uploadMbps = 94
+
+            let result = Result(pingMs: 9, jitterMs: 1.8, downloadMbps: 486, uploadMbps: 94, date: Date(), dataUsed: 742_000_000)
+            lastResult = result
+            withAnimation(.spring(response: 0.6, dampingFraction: 0.7)) {
+                liveValue = result.downloadMbps
+                phase = .done
+            }
+            onFinish?(result)
+        } catch {
+            // Cancelled.
+        }
+    }
+
+    private func simulateTransfer(seconds: Double, target: Double) async throws {
+        let steps = Int(seconds / 0.2)
+        for step in 1...steps {
+            try await Task.sleep(for: .milliseconds(200))
+            let progress = Double(step) / Double(steps)
+            let ramp = 1 - exp(-progress * 6)
+            sample(target * ramp * Double.random(in: 0.94...1.06), progress: progress)
         }
     }
 

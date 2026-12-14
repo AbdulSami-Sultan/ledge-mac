@@ -26,6 +26,14 @@ final class StorageStore: ObservableObject {
     private let historyKey = "StorageHistory"
 
     init() {
+        if DemoMode.isOn {
+            overview = DemoData.disk
+            history = DemoData.storageHistory()
+            suggestions = DemoData.suggestions()
+            largeFiles = DemoData.largeFiles()
+            lastScan = Date()
+            return
+        }
         loadHistory()
         refreshOverview()
         timer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
@@ -57,7 +65,7 @@ final class StorageStore: ObservableObject {
     }
 
     func scan() {
-        guard !isScanning else { return }
+        guard !isScanning, !DemoMode.isOn else { return }
         isScanning = true
         message = nil
         refreshOverview()
@@ -99,6 +107,7 @@ final class StorageStore: ObservableObject {
 
     func clean(_ suggestion: CleanupSuggestion) {
         confirming = nil
+        guard !DemoMode.isOn else { return }
         cleaning.insert(suggestion.id)
         let before = overview?.availableBytes
         let action = suggestion.action
@@ -137,7 +146,7 @@ final class StorageStore: ObservableObject {
     // MARK: - Overview and history
 
     func refreshOverview() {
-        guard let overview = StorageScanner.overview() else { return }
+        guard !DemoMode.isOn, let overview = StorageScanner.overview() else { return }
         self.overview = overview
         record(overview.availableBytes)
     }

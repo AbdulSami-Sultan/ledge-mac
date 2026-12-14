@@ -18,6 +18,9 @@ final class NotchWindowController {
     /// a real drag-and-drop session (e.g. files from Finder) is in progress.
     private var dragChangeCountAtMouseDown = NSPasteboard(name: .drag).changeCount
 
+    /// A scripted demo is playing; the pointer is ignored so it can't interrupt.
+    private var isTouring = false
+
     /// Extra room around the panel so the drop shadow isn't clipped by the window.
     private let windowPadding: CGFloat = 40
 
@@ -80,8 +83,60 @@ final class NotchWindowController {
         #endif
         if UserDefaults.standard.bool(forKey: "NotchStartExpanded") {
             expand(haptic: false)
+            // Screenshots with sample data: stay open even if the pointer moves.
+            if DemoMode.isOn { isTouring = true }
+        }
+        #if DEBUG
+        // -NotchDemoTour YES plays a scripted tour with sample data (used for the README GIF).
+        if UserDefaults.standard.bool(forKey: "NotchDemoTour") {
+            playTour()
+        }
+        #endif
+    }
+
+    #if DEBUG
+    /// About 27 seconds: closed notch with music, a peek, every tab except Shelf, a simulated
+    /// speed test (closing the notch mid-test to show the live view), then the live timer.
+    private func playTour() {
+        isTouring = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let model = self.model
+            func wait(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }
+            @MainActor func show(_ tab: NotchViewModel.Tab) {
+                withAnimation(.snappy(duration: 0.25)) { model.tab = tab }
+            }
+            model.tab = .home
+
+            await wait(2.5)
+            model.setPeeking(true)
+            await wait(1.0)
+            self.expand(haptic: false)
+            await wait(2.2)
+            show(.media)
+            await wait(2.0)
+            show(.tools)
+            await wait(0.6)
+            model.timer.start(minutes: 25)
+            await wait(1.6)
+            show(.convert)
+            await wait(1.8)
+            show(.storage)
+            await wait(2.4)
+            show(.speed)
+            await wait(1.0)
+            model.speed.start()
+            await wait(4.4) // connecting, ping and part of the download
+            self.collapse()
+            await wait(2.6)
+            self.expand(haptic: false)
+            await wait(4.6) // upload finishes, result settles
+            self.collapse()
+            await wait(3.0)
+            self.isTouring = false
         }
     }
+    #endif
 
     func show() {
         panel.orderFrontRegardless()
@@ -122,6 +177,7 @@ final class NotchWindowController {
     }
 
     private func handle(_ event: NSEvent) {
+        guard !isTouring else { return }
         if event.type == .leftMouseDown {
             dragChangeCountAtMouseDown = NSPasteboard(name: .drag).changeCount
             return
