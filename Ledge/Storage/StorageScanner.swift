@@ -253,9 +253,18 @@ enum StorageScanner {
     private static func oldDownloads(olderThanDays days: Int) -> [URL]? {
         let downloads = home.appendingPathComponent("Downloads")
         let keys: [URLResourceKey] = [.addedToDirectoryDateKey, .creationDateKey]
-        guard let items = try? FileManager.default.contentsOfDirectory(
-            at: downloads, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles]
-        ) else { return nil }
+        let items: [URL]
+        do {
+            items = try FileManager.default.contentsOfDirectory(
+                at: downloads, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles]
+            )
+            FolderAccess.record(.downloads, granted: true)
+        } catch let error as NSError where error.domain == NSCocoaErrorDomain && error.code == NSFileReadNoPermissionError {
+            FolderAccess.record(.downloads, granted: false)
+            return nil
+        } catch {
+            return nil
+        }
         let cutoff = Date().addingTimeInterval(-Double(days) * 86_400)
         return items.filter { item in
             let values = try? item.resourceValues(forKeys: Set(keys))

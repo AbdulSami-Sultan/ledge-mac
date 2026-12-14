@@ -20,6 +20,10 @@ A small macOS utility that lives in your MacBook's notch. Hover over the notch a
 ![Connect to charger alert](docs/images/low-battery.png)
 ![Speed test result beside the notch](docs/images/speed-done.png)
 
+**Settings:** what Ledge can access, at a glance, with a button to fix each one.
+
+![Settings window, Permissions page](docs/images/settings.png)
+
 <sub>Screenshots and the demo use built-in sample data (made-up events, music, files and network details).</sub>
 
 ## Features
@@ -33,6 +37,11 @@ A small macOS utility that lives in your MacBook's notch. Hover over the notch a
 - **Internet speed**: press **GO** to measure ping, jitter, download and upload against Cloudflare's speed test servers. An animated gauge follows the live speed: rings ripple out while ping is measured, the needle springs to the current speed, and each result row fills with a live trace of its phase. Keep working and the closed notch shows a small progress ring with the current speed, then the download result when the test finishes. Results say what the connection is good for (4K video, video calls, gaming) and how much data the test used. The tab also shows your public IP (hide it with the eye button), provider, approximate location, local IP, Wi-Fi band, signal strength and link rate, and the test server. Public details are looked up (Cloudflare and ipinfo.io) only after you open the tab or start a test.
   - Upload speed counts only data the server has confirmed receiving, so slow links aren't overstated. On a hotspot or cellular connection the tab reminds you that a test uses mobile data.
 - **Shelf**: drag files from Finder onto the notch to park them, then drag them back out wherever you need them. Double-click to open; right-click for Show in Finder or Remove. The shelf keeps references to the original files (nothing is copied) and remembers them between launches.
+- **Settings window**: open it from the menu bar icon (**Settings…**, ⌘,) or the gear in the notch. It has four pages:
+  - **Permissions** shows whether each access Ledge uses is allowed, not allowed or not asked yet: Calendars; Automation for Music, Spotify and Finder; the Documents, Desktop and Downloads folders; Full Disk Access (optional); and Launch at Login. Each row has a button to ask, check or open the right page in System Settings. Ledge never shows a macOS prompt just by opening the window: folders are only read when you click **Check**, because reading is the only way to learn their setting.
+  - **Features** lists every tab and every closed-notch animation.
+  - **Data** shows what Ledge keeps (Shelf items, clipboard history, free-space history, last speed test) with a **Clear** button for each, and the option to hide your public IP.
+  - **About** shows the version and a link to this repository.
 - **Closed-notch animations**: while music plays, a spinning album-art disc sits left of the notch with equalizer bars on the right; while a timer runs, a progress ring and countdown take their place. A green glow breathes under the notch while charging, and the notch swells slightly as your pointer approaches.
 - **Drag to the notch**: drag files onto the closed notch and it opens. Images offer two drop targets, **Shelf** and **Convert**; other files go straight to the Shelf.
 - **Live alerts**: while the notch is closed it briefly widens to show charger plugged in/unplugged, a new song starting, or a finished timer.
@@ -43,12 +52,13 @@ On displays without a notch, Ledge shows a small pill in the center of the menu 
 
 ## Permissions
 
-macOS asks the first time each feature needs access:
+macOS asks the first time each feature needs access. **Settings › Permissions** shows where each one stands and links to the right place to change it.
 
 | Feature | Permission | Where to change it |
 |---|---|---|
 | Now Playing | Automation: control Music / Spotify | System Settings › Privacy & Security › Automation |
 | Calendar events | Full calendar access (click **Connect Calendar** on Home) | System Settings › Privacy & Security › Calendars |
+| Convert: saving next to images in Documents or Desktop | Access to that folder | System Settings › Privacy & Security › Files & Folders |
 | Storage: old downloads | Access to the Downloads folder | System Settings › Privacy & Security › Files & Folders |
 | Storage: empty Trash | Automation: control Finder | System Settings › Privacy & Security › Automation |
 | Storage: Trash size (optional) | Full Disk Access (click **Allow** on the Trash row) | System Settings › Privacy & Security › Full Disk Access |
@@ -82,6 +92,7 @@ The app is signed to run locally. To share builds, set your Team under **Signing
 | `-NotchDemoLive timer\|glow\|peek\|drop\|speed` | Previews an animation: starts a 5-minute timer, shows the charging glow, peeks once, shows the Shelf/Convert drop chooser (use `drop` with `-NotchStartExpanded YES`), or runs a real speed test (Debug builds only) |
 | `-NotchDemoAlert charging\|battery\|low\|low20\|music\|timer\|speed` | Shows a closed-notch alert one second after launch; `low` (9%) and `low20` (18%) also show the red screen glow (Debug builds only) |
 | `-NotchDemoData YES` | Fills every tab with sample data instead of your calendar, clipboard, music, disk, network and battery, and saves nothing; with `-NotchStartExpanded YES` the panel stays open. The speed test is simulated and uses no data (Debug builds only) |
+| `-LedgeOpenSettings permissions\|features\|data\|about` | Opens the Settings window on that page at startup |
 | `-NotchDemoTour YES` | Sample data plus a scripted 27-second tour of the app, used to record `docs/images/demo.gif`; the pointer is ignored while it plays (Debug builds only) |
 
 Set them in Xcode under **Product › Scheme › Edit Scheme › Run › Arguments**, or pass them after `--args` with `open`.
@@ -94,6 +105,7 @@ Ledge/
 ├── AppDelegate.swift       Creates the notch window, handles display changes
 ├── LoginItem.swift         Launch at Login (SMAppService)
 ├── Notch/                  Panel window, notch shape, hover tracking, live alerts
+├── Settings/               Settings window: permissions, features, saved data, about
 ├── Media/                  Now Playing tab (Music / Spotify via AppleScript)
 ├── Tools/                  Timer and clipboard history
 ├── Convert/                Image conversion (ImageIO), Convert tab, drop chooser

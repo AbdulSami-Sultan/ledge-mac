@@ -16,6 +16,10 @@ private struct MenuBarContent: View {
     @State private var launchAtLogin = LoginItem.isEnabled
 
     var body: some View {
+        Button("Settings…") { SettingsWindowController.shared?.show() }
+            .keyboardShortcut(",")
+        Button("Permissions…") { SettingsWindowController.shared?.show(.permissions) }
+        Divider()
         Toggle("Launch at Login", isOn: $launchAtLogin)
             .onChange(of: launchAtLogin) { _, enabled in
                 LoginItem.setEnabled(enabled)
