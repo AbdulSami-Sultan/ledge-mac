@@ -20,6 +20,10 @@ final class ClipboardStore: ObservableObject {
 
     init() {
         lastChangeCount = pasteboard.changeCount
+        if DemoMode.isOn {
+            items = DemoData.clipboard
+            return
+        }
         timer = Timer.scheduledTimer(withTimeInterval: 0.75, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.poll() }
         }
@@ -27,6 +31,7 @@ final class ClipboardStore: ObservableObject {
 
     /// Puts an item back on the clipboard and moves it to the top of the list.
     func copy(_ text: String) {
+        guard !DemoMode.isOn else { return }
         pasteboard.clearContents()
         pasteboard.setString(text, forType: .string)
         lastChangeCount = pasteboard.changeCount

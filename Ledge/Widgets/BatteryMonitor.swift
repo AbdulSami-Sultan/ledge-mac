@@ -29,6 +29,13 @@ final class BatteryMonitor: ObservableObject {
     }
 
     func refresh() {
+        if DemoMode.isOn {
+            hasBattery = true
+            level = 82
+            isCharging = false
+            isPluggedIn = false
+            return
+        }
         guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
               let sources = IOPSCopyPowerSourcesList(info)?.takeRetainedValue() as? [CFTypeRef]
         else {

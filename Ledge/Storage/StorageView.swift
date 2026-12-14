@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// "Storage" tab: disk overview and history on the left, cleanup suggestions on the right.
 struct StorageView: View {
@@ -279,9 +280,16 @@ private struct LargeFileRow: View {
     let file: LargeFile
     let onReveal: () -> Void
 
+    private var fileIcon: NSImage {
+        if FileManager.default.fileExists(atPath: file.url.path) {
+            return NSWorkspace.shared.icon(forFile: file.url.path)
+        }
+        return NSWorkspace.shared.icon(for: UTType(filenameExtension: file.url.pathExtension) ?? .data)
+    }
+
     var body: some View {
         HStack(spacing: 8) {
-            Image(nsImage: NSWorkspace.shared.icon(forFile: file.url.path))
+            Image(nsImage: fileIcon)
                 .resizable()
                 .frame(width: 18, height: 18)
             VStack(alignment: .leading, spacing: 1) {
