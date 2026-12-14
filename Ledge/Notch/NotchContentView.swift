@@ -124,6 +124,8 @@ struct ExpandedNotchView: View {
                         ToolsView(timer: model.timer, clipboard: model.clipboard)
                     case .convert:
                         ConvertView(converter: model.converter)
+                    case .storage:
+                        StorageView(storage: model.storage)
                     case .shelf:
                         ShelfView(store: model.shelf)
                     }

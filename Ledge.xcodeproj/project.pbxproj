@@ -198,7 +198,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Ledge;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Ledge shows and controls what is playing in Music and Spotify.";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Ledge shows and controls what is playing in Music and Spotify, and asks Finder to empty the Trash when you choose to.";
+				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "Ledge finds old downloads you might want to clean up.";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Ledge shows your upcoming events in the notch.";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -229,7 +230,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Ledge;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Ledge shows and controls what is playing in Music and Spotify.";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Ledge shows and controls what is playing in Music and Spotify, and asks Finder to empty the Trash when you choose to.";
+				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "Ledge finds old downloads you might want to clean up.";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Ledge shows your upcoming events in the notch.";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";

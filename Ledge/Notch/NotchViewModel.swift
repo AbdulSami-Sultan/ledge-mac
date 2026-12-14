@@ -8,6 +8,7 @@ final class NotchViewModel: ObservableObject {
         case media
         case tools
         case convert
+        case storage
         case shelf
 
         var id: String { rawValue }
@@ -18,6 +19,7 @@ final class NotchViewModel: ObservableObject {
             case .media: "play.circle.fill"
             case .tools: "timer"
             case .convert: "photo.badge.arrow.down"
+            case .storage: "internaldrive.fill"
             case .shelf: "tray.full.fill"
             }
         }
@@ -28,6 +30,7 @@ final class NotchViewModel: ObservableObject {
             case .media: "Now Playing"
             case .tools: "Timer & Clipboard"
             case .convert: "Convert Images"
+            case .storage: "Storage"
             case .shelf: "Shelf"
             }
         }
@@ -85,6 +88,7 @@ final class NotchViewModel: ObservableObject {
     let timer = TimerStore()
     let clipboard = ClipboardStore()
     let converter = ConverterStore()
+    let storage = StorageStore()
 
     private var activityTask: Task<Void, Never>?
     private var cancellables = Set<AnyCancellable>()
