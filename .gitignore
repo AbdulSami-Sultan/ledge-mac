@@ -60,3 +60,10 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# Local build output (xcodebuild -derivedDataPath build/...)
+build/
+DerivedData/
+
+# macOS
+.DS_Store

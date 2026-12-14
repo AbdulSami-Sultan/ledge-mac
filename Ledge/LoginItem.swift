@@ -15,7 +15,7 @@ enum LoginItem {
                 try SMAppService.mainApp.unregister()
             }
         } catch {
-            NSLog("Notch View: could not update login item: \(error.localizedDescription)")
+            NSLog("Ledge: could not update login item: \(error.localizedDescription)")
         }
     }
 }
