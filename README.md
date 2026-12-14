@@ -1,3 +1,5 @@
+<img src="docs/images/icon.png" width="128" height="128" alt="Ledge app icon: a dark screen with a glowing notch">
+
 # Ledge
 
 A small macOS utility that lives in your MacBook's notch. Hover over the notch and it opens into a panel; move away and it tucks back in.
@@ -112,12 +114,17 @@ Ledge/
 ├── Demo/                   Sample data for screenshots and the demo tour
 ├── Network/                Speed test engine, connection details, Speed tab
 ├── Storage/                Disk overview, free-space history, cleanup suggestions
-└── Widgets/                Home and Shelf tabs, calendar, battery monitor
+├── Widgets/                Home and Shelf tabs, calendar, battery monitor
+└── Assets.xcassets/        App icon
 Config/
 └── Ledge.entitlements      Apple Events and Calendar access (hardened runtime)
+scripts/
+└── make-app-icon.swift     Draws the app icon and writes every size to AppIcon.appiconset
 ```
 
 New files added under `Ledge/` are picked up by Xcode automatically.
+
+The app icon is drawn in code. To change it, edit `scripts/make-app-icon.swift`, then run `swift scripts/make-app-icon.swift` from the repository root. It rewrites all ten PNGs and `Contents.json`.
 
 ## License
 

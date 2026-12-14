@@ -476,8 +476,9 @@ private struct AboutPage: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            LedgeBadge()
-                .frame(width: 96, height: 96)
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: 112, height: 112)
             Text("Ledge")
                 .font(.largeTitle.weight(.semibold))
             Text(version)
@@ -502,28 +503,5 @@ private struct AboutPage: View {
                 .foregroundStyle(.tertiary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-}
-
-/// Ledge's mark: the top of a dark screen with a notch, glowing softly.
-private struct LedgeBadge: View {
-    var body: some View {
-        ZStack(alignment: .top) {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(LinearGradient(colors: [Color(white: 0.22), Color(white: 0.08)], startPoint: .top, endPoint: .bottom))
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .strokeBorder(.white.opacity(0.12), lineWidth: 1)
-            NotchShape(topRadius: 5, bottomRadius: 12)
-                .fill(.black)
-                .frame(width: 50, height: 20)
-                .shadow(color: .cyan.opacity(0.6), radius: 8, y: 2)
-                .padding(.top, 1)
-            HStack(spacing: 5) {
-                Circle().fill(.cyan).frame(width: 6, height: 6)
-                Capsule().fill(.white.opacity(0.85)).frame(width: 18, height: 4)
-            }
-            .padding(.top, 8)
-        }
-        .shadow(color: .black.opacity(0.35), radius: 8, y: 4)
     }
 }
