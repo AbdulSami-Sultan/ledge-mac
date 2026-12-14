@@ -2,6 +2,14 @@
 
 A small macOS utility that lives in your MacBook's notch. Hover over the notch and it opens into a panel; move away and it tucks back in.
 
+![Ledge Home tab: clock, calendar and this week](docs/images/home.png)
+
+| Convert images | Timer & Clipboard |
+|---|---|
+| ![Convert tab with format, quality, size and metadata options](docs/images/convert.png) | ![Timer and clipboard history](docs/images/timer-clipboard.png) |
+| **Drag images onto the notch** | **Closed notch: live timer and low-battery warning** |
+| ![Shelf or Convert drop targets](docs/images/drop-chooser.png) | ![Live timer beside the notch](docs/images/live-timer.png)<br>![Connect to charger alert](docs/images/low-battery.png) |
+
 ## Features
 
 - **Home**: clock and date, a countdown to your next event, your next few calendar events, and this week at a glance.
