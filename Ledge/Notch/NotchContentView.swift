@@ -9,10 +9,11 @@ struct NotchContentView: View {
 
     private var size: CGSize {
         if model.isExpanded { return model.expandedSize }
-        let alertWidth = model.activity == nil ? 0 : model.activitySideWidth * 2
+        // Hover peek: swell a little wider and drop a few points below the housing.
+        let peek: CGFloat = model.isPeeking ? 1 : 0
         return CGSize(
-            width: model.notchSize.width + alertWidth + topRadius * 2,
-            height: model.notchSize.height
+            width: model.closedWidth + topRadius * 2 + 16 * peek,
+            height: model.notchSize.height + 5 * peek
         )
     }
 
@@ -32,22 +33,52 @@ struct NotchContentView: View {
                             removal: .opacity.animation(.easeIn(duration: 0.08))
                         ))
                 } else if let activity = model.activity {
-                    HStack(spacing: 0) {
+                    sideContent {
                         ActivityLeadingView(activity: activity)
-                            .frame(width: model.activitySideWidth)
-                        Spacer(minLength: model.notchSize.width)
+                    } trailing: {
                         ActivityTrailingView(activity: activity)
-                            .frame(width: model.activitySideWidth)
                     }
-                    .frame(height: model.notchSize.height)
-                    .padding(.horizontal, topRadius)
-                    .transition(.opacity.animation(.easeOut(duration: 0.2)))
+                    .id("alert")
+                } else if let live = model.liveActivity {
+                    sideContent {
+                        LiveLeadingView(live: live, media: model.media, timer: model.timer)
+                    } trailing: {
+                        LiveTrailingView(live: live, timer: model.timer)
+                    }
+                    .id(live)
                 }
             }
             .clipShape(shape)
+            .overlay(alignment: .bottom) {
+                if model.showsChargingGlow && !model.isExpanded {
+                    ChargingGlow(width: size.width)
+                        .offset(y: 3)
+                        .transition(.opacity)
+                }
+            }
             .shadow(color: .black.opacity(model.isExpanded ? 0.45 : 0), radius: 14, y: 6)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .environment(\.colorScheme, .dark)
+    }
+
+    /// Lays out content on either side of the camera housing in the closed notch.
+    private func sideContent<Leading: View, Trailing: View>(
+        @ViewBuilder leading: () -> Leading,
+        @ViewBuilder trailing: () -> Trailing
+    ) -> some View {
+        HStack(spacing: 0) {
+            leading()
+                .frame(width: model.activitySideWidth)
+            Spacer(minLength: model.notchSize.width)
+            trailing()
+                .frame(width: model.activitySideWidth)
+        }
+        .frame(height: model.notchSize.height)
+        .padding(.horizontal, topRadius + (model.isPeeking ? 8 : 0))
+        .transition(.asymmetric(
+            insertion: .opacity.combined(with: .scale(scale: 0.6)).animation(.spring(response: 0.4, dampingFraction: 0.7).delay(0.05)),
+            removal: .opacity.animation(.easeIn(duration: 0.12))
+        ))
     }
 }
 

@@ -30,10 +30,27 @@ final class NotchViewModel: ObservableObject {
         }
     }
 
+    /// Ongoing state shown beside the closed notch for as long as it lasts
+    /// (unlike `NotchActivity`, which is a brief alert).
+    enum LiveActivity: Equatable {
+        case music
+        case timer
+    }
+
     @Published var isExpanded = false
     @Published var tab: Tab = .home
     @Published var notchSize = CGSize(width: 185, height: 32)
     @Published private(set) var activity: NotchActivity?
+    @Published private(set) var liveActivity: LiveActivity?
+    /// The pointer is near (but not on) the closed notch.
+    @Published private(set) var isPeeking = false
+    @Published var showsChargingGlow = false
+
+    /// Width of the closed notch's content, including any alert or live activity beside it.
+    var closedWidth: CGFloat {
+        let hasSideContent = activity != nil || liveActivity != nil
+        return notchSize.width + (hasSideContent ? activitySideWidth * 2 : 0)
+    }
 
     /// Size of the opened panel (the black area), in points.
     let expandedSize = CGSize(width: 680, height: 200)
@@ -54,6 +71,7 @@ final class NotchViewModel: ObservableObject {
     init() {
         observeBattery()
         observeMedia()
+        observeLiveActivities()
         timer.onFinish = { [weak self] in
             self?.showActivity(.timerFinished, for: 6, evenWhenExpanded: true)
         }
@@ -81,6 +99,44 @@ final class NotchViewModel: ObservableObject {
         withAnimation(.spring(response: 0.35, dampingFraction: 0.9)) {
             activity = nil
         }
+    }
+
+    func setPeeking(_ peeking: Bool) {
+        guard peeking != isPeeking else { return }
+        let animation: Animation = peeking
+            ? .spring(response: 0.32, dampingFraction: 0.45) // a little bounce on the way in
+            : .spring(response: 0.3, dampingFraction: 0.85)
+        withAnimation(animation) {
+            isPeeking = peeking
+        }
+    }
+
+    private func observeLiveActivities() {
+        // A running timer wins over music; both disappear when they stop.
+        timer.$state
+            .map { $0 != .idle }
+            .removeDuplicates()
+            .combineLatest(media.$nowPlaying.map { $0?.isPlaying == true }.removeDuplicates())
+            .map { timerActive, musicPlaying -> LiveActivity? in
+                if timerActive { return .timer }
+                return musicPlaying ? .music : nil
+            }
+            .removeDuplicates()
+            .sink { [weak self] live in
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) {
+                    self?.liveActivity = live
+                }
+            }
+            .store(in: &cancellables)
+
+        battery.$isCharging
+            .removeDuplicates()
+            .sink { [weak self] charging in
+                withAnimation(.easeInOut(duration: 0.4)) {
+                    self?.showsChargingGlow = charging
+                }
+            }
+            .store(in: &cancellables)
     }
 
     private func observeBattery() {

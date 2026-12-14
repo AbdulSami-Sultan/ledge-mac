@@ -29,6 +29,13 @@ final class NotchWindowController {
             model.tab = tab
         }
         #if DEBUG
+        // -NotchDemoLive timer|glow|peek previews a closed-notch animation.
+        switch UserDefaults.standard.string(forKey: "NotchDemoLive") {
+        case "timer": model.timer.start(minutes: 5)
+        case "glow": model.showsChargingGlow = true
+        case "peek": model.setPeeking(true) // lasts until the pointer next moves
+        default: break
+        }
         // -NotchDemoAlert charging|battery|low|music|timer previews a closed-notch alert.
         if let demo = UserDefaults.standard.string(forKey: "NotchDemoAlert") {
             let level = model.battery.level
@@ -99,6 +106,11 @@ final class NotchWindowController {
         guard let screen else { return }
 
         let pointer = NSEvent.mouseLocation
+        if !model.isExpanded {
+            let isNear = peekZone(on: screen).contains(pointer) && !hotZone(on: screen).contains(pointer)
+            model.setPeeking(isNear)
+        }
+
         if hotZone(on: screen).contains(pointer) {
             collapseTask?.cancel()
             collapseTask = nil
@@ -120,12 +132,22 @@ final class NotchWindowController {
         }
     }
 
-    /// The area that keeps the notch open: the notch itself when closed, the full panel when open.
+    /// The area that opens / keeps open the notch: the closed notch (plus anything shown beside it)
+    /// when closed, the full panel when open.
     private func hotZone(on screen: NSScreen) -> NSRect {
         let size = model.isExpanded
             ? model.expandedSize
-            : CGSize(width: model.notchSize.width + 24, height: model.notchSize.height + 6)
-        return NSRect(
+            : CGSize(width: model.closedWidth + 24, height: model.notchSize.height + 6)
+        return topCenteredRect(size, on: screen)
+    }
+
+    /// Around the closed notch: entering it makes the notch "peek" as a hint.
+    private func peekZone(on screen: NSScreen) -> NSRect {
+        topCenteredRect(CGSize(width: model.closedWidth + 140, height: model.notchSize.height + 40), on: screen)
+    }
+
+    private func topCenteredRect(_ size: CGSize, on screen: NSScreen) -> NSRect {
+        NSRect(
             x: screen.frame.midX - size.width / 2,
             y: screen.frame.maxY - size.height,
             width: size.width,
@@ -137,6 +159,7 @@ final class NotchWindowController {
 
     private func expand(haptic: Bool) {
         panel.ignoresMouseEvents = false
+        model.setPeeking(false)
         model.dismissActivity()
         model.battery.refresh()
         model.calendar.reload()

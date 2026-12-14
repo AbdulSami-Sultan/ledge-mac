@@ -8,6 +8,7 @@ A small macOS utility that lives in your MacBook's notch. Hover over the notch a
 - **Now Playing**: artwork, track, progress and play/pause/skip for Apple Music or Spotify.
 - **Timer & Clipboard**: one-tap 1/5/10/25-minute timers (pause, +1 min, reset) and the last 10 pieces of text you copied. Click one to copy it again.
 - **Shelf**: drag files from Finder onto the notch to park them, then drag them back out wherever you need them. Double-click to open; right-click for Show in Finder or Remove. The shelf keeps references to the original files (nothing is copied) and remembers them between launches.
+- **Closed-notch animations**: while music plays, a spinning album-art disc sits left of the notch with equalizer bars on the right; while a timer runs, a progress ring and countdown take their place. A green glow breathes under the notch while charging, and the notch swells slightly as your pointer approaches.
 - **Live alerts**: while the notch is closed it briefly widens to show charger plugged in/unplugged, low battery (20%, 10%, 5%), a new song starting, or a finished timer.
 - **Menu bar item**: Launch at Login and Quit. Ledge has no Dock icon.
 
@@ -48,6 +49,7 @@ The app is signed to run locally. To share builds, set your Team under **Signing
 |---|---|
 | `-NotchStartExpanded YES` | Opens the panel at startup |
 | `-NotchStartTab home\|media\|tools\|shelf` | Selects a tab at startup |
+| `-NotchDemoLive timer\|glow\|peek` | Previews a closed-notch animation: starts a 5-minute timer, shows the charging glow, or peeks once (Debug builds only) |
 | `-NotchDemoAlert charging\|battery\|low\|music\|timer` | Shows a closed-notch alert one second after launch (Debug builds only) |
 
 Set them in Xcode under **Product › Scheme › Edit Scheme › Run › Arguments**, or pass them after `--args` with `open`.
