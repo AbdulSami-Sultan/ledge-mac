@@ -9,7 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         controller.show()
         notchController = controller
         SettingsWindowController.configure(model: controller.model)
-        // Development flag: -LedgeOpenSettings permissions|features|data|about
+        // Development flag: -LedgeOpenSettings permissions|features|ambient|data|about
         if let page = UserDefaults.standard.string(forKey: "LedgeOpenSettings") {
             SettingsWindowController.shared?.show(SettingsSection(rawValue: page) ?? .permissions)
         }

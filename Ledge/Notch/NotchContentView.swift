@@ -58,6 +58,9 @@ struct NotchContentView: View {
                 }
             }
             .clipShape(shape)
+            .background(alignment: .top) {
+                AmbientLightLayer(model: model, ambient: model.ambient, notch: size)
+            }
             .overlay(alignment: .bottom) {
                 if model.showsChargingGlow && !model.isExpanded {
                     ChargingGlow(width: size.width)

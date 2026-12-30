@@ -80,6 +80,8 @@ final class NotchViewModel: ObservableObject {
     /// The pointer is near (but not on) the closed notch.
     @Published private(set) var isPeeking = false
     @Published var showsChargingGlow = false
+    /// The closed notch has had nothing to show for a few seconds; the ambient light comes on.
+    @Published private(set) var isIdle = false
     /// Set when the battery drops to 20% / 10% / 5% on battery power; drives the red screen bezel.
     @Published private(set) var lowBatteryWarning: LowBatteryWarning?
 
@@ -119,15 +121,18 @@ final class NotchViewModel: ObservableObject {
     let converter = ConverterStore()
     let storage = StorageStore()
     let speed = SpeedTestStore()
+    let ambient: AmbientStore
 
     private var activityTask: Task<Void, Never>?
     private var cancellables = Set<AnyCancellable>()
     private var lastBatteryLevel: Int?
 
     init() {
+        ambient = AmbientStore(calendar: calendar)
         observeBattery()
         observeMedia()
         observeLiveActivities()
+        observeIdle()
         timer.onFinish = { [weak self] in
             self?.showActivity(.timerFinished, for: 6, evenWhenExpanded: true)
         }
@@ -229,6 +234,27 @@ final class NotchViewModel: ObservableObject {
             .sink { [weak self] charging in
                 withAnimation(.easeInOut(duration: 0.4)) {
                     self?.showsChargingGlow = charging
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    private func observeIdle() {
+        $isExpanded.combineLatest($activity, $liveActivity)
+            .map { expanded, activity, live in !expanded && activity == nil && live == nil }
+            .combineLatest($showsChargingGlow, $lowBatteryWarning)
+            .map { quiet, charging, warning in quiet && !charging && warning == nil }
+            .removeDuplicates()
+            .map { idle -> AnyPublisher<Bool, Never> in
+                // Fade in only once things have settled, but get out of the way at once.
+                idle
+                    ? Just(true).delay(for: .seconds(3), scheduler: DispatchQueue.main).eraseToAnyPublisher()
+                    : Just(false).eraseToAnyPublisher()
+            }
+            .switchToLatest()
+            .sink { [weak self] idle in
+                withAnimation(.easeInOut(duration: idle ? 1.5 : 0.25)) {
+                    self?.isIdle = idle
                 }
             }
             .store(in: &cancellables)

@@ -57,7 +57,7 @@ final class MediaController: ObservableObject {
 
     func refresh() {
         if DemoMode.isOn {
-            if nowPlaying == nil {
+            if nowPlaying == nil && !DemoMode.isQuiet {
                 nowPlaying = DemoData.nowPlaying()
                 artwork = DemoData.artwork()
             }

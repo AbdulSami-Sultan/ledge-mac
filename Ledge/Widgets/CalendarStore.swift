@@ -12,6 +12,8 @@ final class CalendarStore: ObservableObject {
 
     @Published private(set) var access: Access
     @Published private(set) var events: [EKEvent] = []
+    /// Name of a holiday today or in the next two days, from a holiday calendar the user has.
+    @Published private(set) var holiday: String?
 
     private let store = EKEventStore()
     private var timer: Timer?
@@ -48,6 +50,7 @@ final class CalendarStore: ObservableObject {
         access = Self.currentAccess()
         guard access == .granted else {
             events = []
+            holiday = nil
             return
         }
         let now = Date()
@@ -60,6 +63,24 @@ final class CalendarStore: ObservableObject {
             .sorted { $0.startDate < $1.startDate }
             .prefix(4)
             .map { $0 }
+        holiday = nextHoliday(from: calendar.startOfDay(for: now))
+    }
+
+    private func nextHoliday(from today: Date) -> String? {
+        let calendars = store.calendars(for: .event).filter { Self.isHolidayCalendar($0.title) }
+        guard !calendars.isEmpty, let end = Calendar.current.date(byAdding: .day, value: 3, to: today) else { return nil }
+        let predicate = store.predicateForEvents(withStart: today, end: end, calendars: calendars)
+        return store.events(matching: predicate)
+            .filter(\.isAllDay)
+            .min { $0.startDate < $1.startDate }?
+            .title
+    }
+
+    /// Apple's and Google's holiday calendars are only recognizable by name ("US Holidays",
+    /// "Holidays in Pakistan"), so match the word in a few languages.
+    private static func isHolidayCalendar(_ title: String) -> Bool {
+        ["holiday", "feiertag", "festivo", "férié", "festività", "feriado", "feestdag", "helligdag", "helgdag", "święta", "tatil", "праздник"]
+            .contains { title.localizedCaseInsensitiveContains($0) }
     }
 
     private static func currentAccess() -> Access {
