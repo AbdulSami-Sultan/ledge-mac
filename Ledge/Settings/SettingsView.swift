@@ -2,7 +2,7 @@ import ServiceManagement
 import SwiftUI
 
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case permissions, features, data, about
+    case permissions, features, ambient, data, about
 
     var id: String { rawValue }
     var title: String { rawValue.capitalized }
@@ -11,6 +11,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         switch self {
         case .permissions: "hand.raised.fill"
         case .features: "square.grid.2x2.fill"
+        case .ambient: "sparkles"
         case .data: "externaldrive.fill"
         case .about: "info.circle.fill"
         }
@@ -20,6 +21,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         switch self {
         case .permissions: .blue
         case .features: .purple
+        case .ambient: .indigo
         case .data: .orange
         case .about: .gray
         }
@@ -52,6 +54,7 @@ struct SettingsView: View {
                 switch navigation.section {
                 case .permissions: PermissionsPage(permissions: permissions)
                 case .features: FeaturesPage()
+                case .ambient: AmbientPage(ambient: model.ambient)
                 case .data: DataPage(model: model, shelf: model.shelf, clipboard: model.clipboard,
                                      storage: model.storage, speed: model.speed)
                 case .about: AboutPage()
@@ -335,6 +338,8 @@ private struct FeaturesPage: View {
                            detail: "A glow under the notch while charging, and alerts when you plug in or unplug")
                 FeatureRow(symbol: "battery.25percent", tint: .red, title: "Low battery",
                            detail: "\"Connect to charger\" and a red screen edge at 20%, 10% and 5%")
+                FeatureRow(symbol: "sparkles", tint: .indigo, title: "Ambient lights",
+                           detail: "Holiday lights, or a soft glow for the time of day, while the notch is idle")
                 FeatureRow(symbol: "hand.point.up.fill", tint: .gray, title: "Peek",
                            detail: "The notch swells slightly when the pointer comes near")
             }
@@ -360,6 +365,99 @@ private struct FeatureRow: View {
             }
         }
         .padding(.vertical, 2)
+    }
+}
+
+// MARK: - Ambient
+
+private struct AmbientPage: View {
+    @ObservedObject var ambient: AmbientStore
+    @State private var nextDates: [Holiday: Date] = [:]
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle(isOn: $ambient.isEnabled) {
+                    Text("Ambient lights")
+                    Text(status)
+                }
+                Slider(value: $ambient.brightness, in: 0.3...1) {
+                    Text("Brightness")
+                } minimumValueLabel: {
+                    Image(systemName: "sun.min")
+                } maximumValueLabel: {
+                    Image(systemName: "sun.max")
+                }
+                .disabled(!ambient.isEnabled)
+            } footer: {
+                Text("Lights come on when the notch has nothing else to show. They hold still in Low Power Mode or when Reduce Motion is on.")
+            }
+
+            Section {
+                Toggle("Follow the time of day", isOn: $ambient.followsTimeOfDay)
+                    .disabled(!ambient.isEnabled)
+                ForEach(DayPhase.allCases) { phase in
+                    row(.time(phase), detail: hours(phase)) { EmptyView() }
+                }
+            } header: {
+                Text("Time of day")
+            }
+
+            Section {
+                Toggle("Celebrate holidays", isOn: $ambient.showsHolidays)
+                    .disabled(!ambient.isEnabled)
+                ForEach(Holiday.allCases.sorted { (nextDates[$0] ?? .distantFuture) < (nextDates[$1] ?? .distantFuture) }) { holiday in
+                    row(.holiday(holiday), detail: nextDates[holiday]?.formatted(.dateTime.weekday().day().month().year()) ?? "") {
+                        Toggle("", isOn: Binding(get: { ambient.isShown(holiday) }, set: { ambient.setShown(holiday, $0) }))
+                            .toggleStyle(.switch)
+                            .controlSize(.mini)
+                            .labelsHidden()
+                            .accessibilityLabel(holiday.name)
+                            .disabled(!ambient.isEnabled || !ambient.showsHolidays)
+                    }
+                }
+            } header: {
+                Text("Holidays")
+            } footer: {
+                Text("Lights start a few days before. Other holidays come from your holiday calendar, if Ledge can read your calendars. Eid dates can differ by a day where they follow the moon sighting.")
+            }
+        }
+        .formStyle(.grouped)
+        .onAppear {
+            let now = Date()
+            for holiday in Holiday.allCases { nextDates[holiday] = holiday.nextDate(from: now) }
+        }
+    }
+
+    private var status: String {
+        guard ambient.isEnabled else { return "Off" }
+        return ambient.scene.map { "Now: \($0.name)" } ?? "Nothing to show right now"
+    }
+
+    private func hours(_ phase: DayPhase) -> String {
+        switch phase {
+        case .morning: "5:00 to 9:00"
+        case .day: "9:00 to 17:00"
+        case .evening: "17:00 to 21:00"
+        case .night: "21:00 to 5:00"
+        }
+    }
+
+    private func row<Accessory: View>(_ scene: AmbientScene, detail: String, @ViewBuilder accessory: () -> Accessory) -> some View {
+        HStack(spacing: 12) {
+            Capsule()
+                .fill(LinearGradient(colors: scene.colors, startPoint: .leading, endPoint: .trailing))
+                .frame(width: 34, height: 10)
+            Text(scene.name)
+            Spacer()
+            Text(detail)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Button("Preview") { ambient.showPreview(scene) }
+                .controlSize(.small)
+                .help("Show this light around the notch for a few seconds")
+            accessory()
+        }
     }
 }
 

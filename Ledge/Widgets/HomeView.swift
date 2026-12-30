@@ -33,6 +33,8 @@ struct ClockWidget: View {
                 Text(context.date, format: .dateTime.hour().minute())
                     .font(.system(size: 36, weight: .semibold, design: .rounded))
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 Text(context.date, format: .dateTime.weekday(.wide).month(.wide).day())
                     .font(.callout)
                     .foregroundStyle(Color.notchSecondary)

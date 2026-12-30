@@ -27,7 +27,13 @@ final class NotchWindowController {
     init() {
         let hostingView = NSHostingView(rootView: NotchContentView(model: model))
         hostingView.sizingOptions = []
-        panel.contentView = hostingView
+        // As the window's own content view, a hosting view resizes the window while its content
+        // animates, which can loop until AppKit throws. The panel's size is set in `reposition()`,
+        // so keep the hosting view inside a plain container.
+        let container = NSView()
+        hostingView.autoresizingMask = [.width, .height]
+        container.addSubview(hostingView)
+        panel.contentView = container
         reposition()
         installEventMonitors()
 
@@ -54,6 +60,11 @@ final class NotchWindowController {
         case "drop": model.beginDropChoice() // use with -NotchStartExpanded YES
         case "speed": model.speed.start() // runs a real speed test
         default: break
+        }
+        // -NotchDemoAmbient christmas|newYear|night|... keeps one ambient light on.
+        if let id = UserDefaults.standard.string(forKey: "NotchDemoAmbient"),
+           let scene = AmbientScene.previews.first(where: { $0.previewID == id }) {
+            model.ambient.showPreview(scene, for: nil)
         }
         // -NotchDemoAlert charging|battery|low|low20|music|timer|speed previews a closed-notch alert
         // (low / low20 also show the red screen bezel).

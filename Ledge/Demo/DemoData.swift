@@ -14,6 +14,9 @@ enum DemoMode {
         return false
         #endif
     }()
+
+    /// No sample music, so the notch goes idle and shows the light from `-NotchDemoAmbient`.
+    static let isQuiet = UserDefaults.standard.string(forKey: "NotchDemoAmbient") != nil
 }
 
 enum DemoData {

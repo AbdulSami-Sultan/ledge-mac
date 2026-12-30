@@ -22,6 +22,10 @@ A small macOS utility that lives in your MacBook's notch. Hover over the notch a
 ![Connect to charger alert](docs/images/low-battery.png)
 ![Speed test result beside the notch](docs/images/speed-done.png)
 
+**Ambient lights:** Christmas, New Year, evening and day around the idle notch.
+
+![Ambient lights: Christmas bulbs, New Year sparkles, evening glow, daytime glow](docs/images/ambient.png)
+
 **Settings:** what Ledge can access, at a glance, with a button to fix each one.
 
 ![Settings window, Permissions page](docs/images/settings.png)
@@ -39,12 +43,17 @@ A small macOS utility that lives in your MacBook's notch. Hover over the notch a
 - **Internet speed**: press **GO** to measure ping, jitter, download and upload against Cloudflare's speed test servers. An animated gauge follows the live speed: rings ripple out while ping is measured, the needle springs to the current speed, and each result row fills with a live trace of its phase. Keep working and the closed notch shows a small progress ring with the current speed, then the download result when the test finishes. Results say what the connection is good for (4K video, video calls, gaming) and how much data the test used. The tab also shows your public IP (hide it with the eye button), provider, approximate location, local IP, Wi-Fi band, signal strength and link rate, and the test server. Public details are looked up (Cloudflare and ipinfo.io) only after you open the tab or start a test.
   - Upload speed counts only data the server has confirmed receiving, so slow links aren't overstated. On a hotspot or cellular connection the tab reminds you that a test uses mobile data.
 - **Shelf**: drag files from Finder onto the notch to park them, then drag them back out wherever you need them. Double-click to open; right-click for Show in Finder or Remove. The shelf keeps references to the original files (nothing is copied) and remembers them between launches.
-- **Settings window**: open it from the menu bar icon (**Settings…**, ⌘,) or the gear in the notch. It has four pages:
+- **Settings window**: open it from the menu bar icon (**Settings…**, ⌘,) or the gear in the notch. It has five pages:
   - **Permissions** shows whether each access Ledge uses is allowed, not allowed or not asked yet: Calendars; Automation for Music, Spotify and Finder; the Documents, Desktop and Downloads folders; Full Disk Access (optional); and Launch at Login. Each row has a button to ask, check or open the right page in System Settings. Ledge never shows a macOS prompt just by opening the window: folders are only read when you click **Check**, because reading is the only way to learn their setting.
   - **Features** lists every tab and every closed-notch animation.
+  - **Ambient** turns the ambient lights on or off (all of them, time of day, or single holidays), sets their brightness and previews each one.
   - **Data** shows what Ledge keeps (Shelf items, clipboard history, free-space history, last speed test) with a **Clear** button for each, and the option to hide your public IP.
   - **About** shows the version and a link to this repository.
 - **Closed-notch animations**: while music plays, a spinning album-art disc sits left of the notch with equalizer bars on the right; while a timer runs, a progress ring and countdown take their place. A green glow breathes under the notch while charging, and the notch swells slightly as your pointer approaches.
+- **Ambient lights**: when the closed notch has had nothing to show for a few seconds, a soft light comes on around it. Alerts, music, timers, charging and the open panel always come first.
+  - **Holidays**: Christmas gets a string of bulbs, New Year, Lunar New Year, Eid, Diwali and Hanukkah get sparkles, and Valentine's Day, St. Patrick's Day, Easter, Halloween and Thanksgiving get a glow in their colors. Lights start 1 to 10 days before. With calendar access, other holidays come from any holiday calendar you have. Eid dates can differ by a day where they follow the moon sighting, and Diwali dates are built in through 2035.
+  - **Time of day**: otherwise the light follows the clock: peach in the morning (from 5:00), pale blue by day (9:00), amber in the evening (17:00) and dim indigo at night (21:00).
+  - The lights are Core Animation layers, so Ledge does no work per frame. They hold still in Low Power Mode or with Reduce Motion on.
 - **Drag to the notch**: drag files onto the closed notch and it opens. Images offer two drop targets, **Shelf** and **Convert**; other files go straight to the Shelf.
 - **Live alerts**: while the notch is closed it briefly widens to show charger plugged in/unplugged, a new song starting, or a finished timer.
 - **Low battery warning**: on battery power at 20%, 10% and 5% (and at launch if already at 20% or below), the notch shows **Connect to charger** and a red glow pulses around the edge of the screen. At 10% and below the pulse is faster and stronger. Plugging in clears it.
@@ -93,8 +102,9 @@ The app is signed to run locally. To share builds, set your Team under **Signing
 | `-NotchStartTab home\|media\|tools\|convert\|storage\|speed\|shelf` | Selects a tab at startup |
 | `-NotchDemoLive timer\|glow\|peek\|drop\|speed` | Previews an animation: starts a 5-minute timer, shows the charging glow, peeks once, shows the Shelf/Convert drop chooser (use `drop` with `-NotchStartExpanded YES`), or runs a real speed test (Debug builds only) |
 | `-NotchDemoAlert charging\|battery\|low\|low20\|music\|timer\|speed` | Shows a closed-notch alert one second after launch; `low` (9%) and `low20` (18%) also show the red screen glow (Debug builds only) |
+| `-NotchDemoAmbient christmas\|newYear\|easter\|morning\|evening\|night\|…` | Keeps one ambient light on; the names are the cases of `Holiday` and `DayPhase` (Debug builds only) |
 | `-NotchDemoData YES` | Fills every tab with sample data instead of your calendar, clipboard, music, disk, network and battery, and saves nothing; with `-NotchStartExpanded YES` the panel stays open. The speed test is simulated and uses no data (Debug builds only) |
-| `-LedgeOpenSettings permissions\|features\|data\|about` | Opens the Settings window on that page at startup |
+| `-LedgeOpenSettings permissions\|features\|ambient\|data\|about` | Opens the Settings window on that page at startup |
 | `-NotchDemoTour YES` | Sample data plus a scripted 27-second tour of the app, used to record `docs/images/demo.gif`; the pointer is ignored while it plays (Debug builds only) |
 
 Set them in Xcode under **Product › Scheme › Edit Scheme › Run › Arguments**, or pass them after `--args` with `open`.
@@ -107,7 +117,8 @@ Ledge/
 ├── AppDelegate.swift       Creates the notch window, handles display changes
 ├── LoginItem.swift         Launch at Login (SMAppService)
 ├── Notch/                  Panel window, notch shape, hover tracking, live alerts
-├── Settings/               Settings window: permissions, features, saved data, about
+├── Ambient/                Holiday dates and the lights around the idle notch
+├── Settings/               Settings window: permissions, features, ambient lights, saved data, about
 ├── Media/                  Now Playing tab (Music / Spotify via AppleScript)
 ├── Tools/                  Timer and clipboard history
 ├── Convert/                Image conversion (ImageIO), Convert tab, drop chooser
